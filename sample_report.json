@@ -1,0 +1,116 @@
+{
+  "overall": {
+    "count": 6,
+    "mean_semantic_overlap": 0.5413,
+    "literal_trap_rate": 0.1667,
+    "mean_bytes_per_token": 3.306,
+    "mean_chars_per_token": 1.35
+  },
+  "by_language": {
+    "hi": {
+      "count": 3,
+      "mean_semantic_overlap": 0.7083,
+      "literal_trap_rate": 0.0,
+      "mean_bytes_per_token": 3.554,
+      "mean_chars_per_token": 1.578
+    },
+    "te": {
+      "count": 3,
+      "mean_semantic_overlap": 0.3742,
+      "literal_trap_rate": 0.3333,
+      "mean_bytes_per_token": 3.059,
+      "mean_chars_per_token": 1.122
+    }
+  },
+  "by_category": {
+    "cultural": {
+      "count": 1,
+      "mean_semantic_overlap": 0.6667,
+      "literal_trap_rate": 0.0,
+      "mean_bytes_per_token": 4.742,
+      "mean_chars_per_token": 1.839
+    },
+    "idiom": {
+      "count": 3,
+      "mean_semantic_overlap": 0.5208,
+      "literal_trap_rate": 0.3333,
+      "mean_bytes_per_token": 2.236,
+      "mean_chars_per_token": 0.819
+    },
+    "math_explanation": {
+      "count": 2,
+      "mean_semantic_overlap": 0.5091,
+      "literal_trap_rate": 0.0,
+      "mean_bytes_per_token": 4.194,
+      "mean_chars_per_token": 1.903
+    }
+  },
+  "items": [
+    {
+      "id": "te-idiom-001",
+      "language": "te",
+      "category": "idiom",
+      "semantic_overlap": 0.5625,
+      "literal_trap_overlap": 0.0714,
+      "literal_trap_triggered": false,
+      "token_count": 38,
+      "bytes_per_token": 2.447,
+      "chars_per_token": 0.868
+    },
+    {
+      "id": "te-idiom-002",
+      "language": "te",
+      "category": "idiom",
+      "semantic_overlap": 0.0,
+      "literal_trap_overlap": 0.75,
+      "literal_trap_triggered": true,
+      "token_count": 44,
+      "bytes_per_token": 2.364,
+      "chars_per_token": 0.864
+    },
+    {
+      "id": "te-math-001",
+      "language": "te",
+      "category": "math_explanation",
+      "semantic_overlap": 0.56,
+      "literal_trap_overlap": 0.0,
+      "literal_trap_triggered": false,
+      "token_count": 52,
+      "bytes_per_token": 4.365,
+      "chars_per_token": 1.635
+    },
+    {
+      "id": "hi-idiom-001",
+      "language": "hi",
+      "category": "idiom",
+      "semantic_overlap": 1.0,
+      "literal_trap_overlap": 0.0,
+      "literal_trap_triggered": false,
+      "token_count": 29,
+      "bytes_per_token": 1.897,
+      "chars_per_token": 0.724
+    },
+    {
+      "id": "hi-cultural-001",
+      "language": "hi",
+      "category": "cultural",
+      "semantic_overlap": 0.6667,
+      "literal_trap_overlap": 0.0,
+      "literal_trap_triggered": false,
+      "token_count": 31,
+      "bytes_per_token": 4.742,
+      "chars_per_token": 1.839
+    },
+    {
+      "id": "hi-math-001",
+      "language": "hi",
+      "category": "math_explanation",
+      "semantic_overlap": 0.4583,
+      "literal_trap_overlap": 0.0,
+      "literal_trap_triggered": false,
+      "token_count": 41,
+      "bytes_per_token": 4.024,
+      "chars_per_token": 2.171
+    }
+  ]
+}
