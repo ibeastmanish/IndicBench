@@ -9,14 +9,19 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 
 def tokenize_words(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", text.lower()))
+    """Retain combining marks in Indic writing. This measures word overlap only."""
+    words = []
+    for ch in unicodedata.normalize("NFC", text.casefold()):
+        group = unicodedata.category(ch)[0]
+        words.append(ch if group in {"L", "N", "M"} else " ")
+    return set("".join(words).split())
 
 
 def jaccard_similarity(a: str, b: str) -> float:
@@ -35,16 +40,50 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
             if not stripped:
                 continue
             try:
-                items.append(json.loads(stripped))
+                item = json.loads(stripped)
+                if not isinstance(item, dict):
+                    raise ValueError(f"{path}:{line_no}: expected an object")
+                items.append(item)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_no}: invalid JSON: {exc}") from exc
+    if not items:
+        raise ValueError(f"{path}: no records")
     return items
+
+
+def validate(rows: list[dict[str, Any]], predictions: bool = False) -> dict[str, dict[str, Any]]:
+    records = {}
+    required = ("id", "prediction") if predictions else (
+        "id", "language", "script", "category", "source_text", "reference_meaning", "annotator_notes"
+    )
+    for i, row in enumerate(rows, 1):
+        for key in required:
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                raise ValueError(f"Record {i}: missing or empty {key}")
+        item_id = row["id"]
+        if item_id in records:
+            raise ValueError(f"Duplicate id {item_id}")
+        if predictions:
+            count = row.get("token_count")
+            if type(count) is not int or count <= 0:
+                raise ValueError(f"{item_id}: token_count must be a positive integer")
+        else:
+            trap = row.get("literal_trap")
+            if not isinstance(trap, str) or (trap.strip() and trap.strip() == row["reference_meaning"].strip()):
+                raise ValueError(f"{item_id}: invalid literal_trap")
+            if row["category"] not in {"idiom", "cultural", "math_explanation"}:
+                raise ValueError(f"{item_id}: unsupported category")
+        records[item_id] = row
+    return records
 
 
 def evaluate(dataset_path: Path, predictions_path: Path) -> dict[str, Any]:
     dataset = load_jsonl(dataset_path)
-    preds_list = load_jsonl(predictions_path)
-    preds = {row["id"]: row for row in preds_list}
+    expected = validate(dataset)
+    preds = validate(load_jsonl(predictions_path), predictions=True)
+    if preds.keys() != expected.keys():
+        raise ValueError(f"Prediction IDs differ. Missing {sorted(expected.keys()-preds.keys())}, "
+                         f"unexpected {sorted(preds.keys()-expected.keys())}")
 
     by_lang: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -52,9 +91,9 @@ def evaluate(dataset_path: Path, predictions_path: Path) -> dict[str, Any]:
 
     for item in dataset:
         item_id = item["id"]
-        pred_row = preds.get(item_id, {"prediction": "", "token_count": 0})
-        prediction = str(pred_row.get("prediction", ""))
-        token_count = int(pred_row.get("token_count", 0))
+        pred_row = preds[item_id]
+        prediction = pred_row["prediction"]
+        token_count = pred_row["token_count"]
 
         ref_score = jaccard_similarity(prediction, item["reference_meaning"])
         trap = item.get("literal_trap", "")
@@ -63,8 +102,8 @@ def evaluate(dataset_path: Path, predictions_path: Path) -> dict[str, Any]:
 
         src_bytes = len(item["source_text"].encode("utf-8"))
         src_chars = len(item["source_text"])
-        bytes_per_token = round(src_bytes / token_count, 3) if token_count > 0 else 0.0
-        chars_per_token = round(src_chars / token_count, 3) if token_count > 0 else 0.0
+        bytes_per_token = round(src_bytes / token_count, 3)
+        chars_per_token = round(src_chars / token_count, 3)
 
         row_result = {
             "id": item_id,
@@ -72,6 +111,7 @@ def evaluate(dataset_path: Path, predictions_path: Path) -> dict[str, Any]:
             "category": item["category"],
             "semantic_overlap": round(ref_score, 4),
             "literal_trap_overlap": round(trap_score, 4),
+            "has_literal_trap": bool(trap.strip()),
             "literal_trap_triggered": literal_trap_triggered,
             "token_count": token_count,
             "bytes_per_token": bytes_per_token,
@@ -85,17 +125,20 @@ def evaluate(dataset_path: Path, predictions_path: Path) -> dict[str, Any]:
         n = len(rows)
         if n == 0:
             return {"count": 0}
+        traps = [r for r in rows if r["has_literal_trap"]]
         return {
             "count": n,
+            "trap_items": len(traps),
             "mean_semantic_overlap": round(sum(r["semantic_overlap"] for r in rows) / n, 4),
             "literal_trap_rate": round(
-                sum(1 for r in rows if r["literal_trap_triggered"]) / n, 4
-            ),
+                sum(r["literal_trap_triggered"] for r in traps) / len(traps), 4
+            ) if traps else None,
             "mean_bytes_per_token": round(sum(r["bytes_per_token"] for r in rows) / n, 3),
             "mean_chars_per_token": round(sum(r["chars_per_token"] for r in rows) / n, 3),
         }
 
     return {
+        "metric_note": "semantic_overlap is lexical Jaccard only. Human review is required for meaning.",
         "overall": summarize(scored_items),
         "by_language": {k: summarize(v) for k, v in sorted(by_lang.items())},
         "by_category": {k: summarize(v) for k, v in sorted(by_cat.items())},
