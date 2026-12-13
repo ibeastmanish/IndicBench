@@ -1,23 +1,24 @@
 # IndicBench
 
-**IndicBench** is an open, reproducible benchmark evaluating how AI systems handle **Indian-language idioms, culturally specific expressions, and mathematical explanations**, while separating **tokenization efficiency** from **translation / reasoning accuracy**.
+Six draft Telugu and Hindi items for testing a multilingual evaluation workflow. The bundled predictions and counts are examples. They are not measured model performance or independent human judgments.
 
-## Design Principles
+## Evaluate
 
-1. **Tokenization vs. Accuracy Separation:** Measures `bytes_per_token` (or `chars_per_token` / fertility) independently from semantic accuracy so bloated subword splits aren't conflated with reasoning errors.
-2. **Multi-Language Extensible Schema:** Starts with Telugu (`te`) and Hindi (`hi`) seed items and provides a contributor template + validation script for native speakers across Tamil (`ta`), Kannada (`kn`), Bengali (`bn`), Marathi (`mr`), Malayalam (`ml`), and Gujarati (`gu`).
-3. **Reproducible Evaluation:** `eval_indic.py` runs deterministic scoring on model prediction JSONL files and produces a transparent breakdown by language, category (`idiom`, `cultural`, `math_explanation`), and tokenization fertility.
+Run with Python 3.10+ and the standard library.
 
-## Quick Start
-
-```bash
-python3 eval_indic.py --dataset data/seed_indicbench.jsonl --predictions examples/baseline_predictions.jsonl --out report.json
+```sh
+python3 -m unittest discover -v
+python3 eval_indic.py --dataset data/seed_indicbench.jsonl --predictions examples/baseline_predictions.jsonl --out sample_report.json
+python3 review.py data/seed_indicbench.jsonl examples/baseline_predictions.jsonl review-sheet.csv
 ```
 
-## Contributing Native-Speaker Items
+Each JSONL prediction needs a matching unique ID, nonempty prediction and positive integer token_count for the source text. Supply counts for one tokenizer at a time. Record model, tokenizer version, language, prompt and special-token policy alongside any real run. Use the same output language as the reference for lexical comparison. The review exporter creates a new file and refuses to overwrite existing work.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for annotation guidelines (literal gloss vs. idiomatic meaning, cultural context, and step-by-step math explanations).
+## Interpretation
 
-## License
+- The legacy field `semantic_overlap` is the Jaccard overlap of distinct, case-folded words. It keeps Indic combining marks. It cannot establish meaning, translation quality or mathematical correctness. For example, changing a sign could leave word overlap unchanged.
+- A literal trap is flagged if its overlap exceeds reference overlap and reaches 0.25. The denominator is only items with a trap. No eligible traps gives JSON null. Earlier versions divided by all examples.
+- Bytes and Unicode code points per source token use the provided counts. They do not explain translation failures.
+- Keep completed reviews private. See [the review guide](CONTRIBUTING.md).
 
 MIT
