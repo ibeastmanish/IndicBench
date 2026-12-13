@@ -1,14 +1,17 @@
 {
+  "metric_note": "semantic_overlap is lexical Jaccard only. Human review is required for meaning.",
   "overall": {
     "count": 6,
+    "trap_items": 3,
     "mean_semantic_overlap": 0.5413,
-    "literal_trap_rate": 0.1667,
+    "literal_trap_rate": 0.3333,
     "mean_bytes_per_token": 3.306,
     "mean_chars_per_token": 1.35
   },
   "by_language": {
     "hi": {
       "count": 3,
+      "trap_items": 1,
       "mean_semantic_overlap": 0.7083,
       "literal_trap_rate": 0.0,
       "mean_bytes_per_token": 3.554,
@@ -16,8 +19,9 @@
     },
     "te": {
       "count": 3,
+      "trap_items": 2,
       "mean_semantic_overlap": 0.3742,
-      "literal_trap_rate": 0.3333,
+      "literal_trap_rate": 0.5,
       "mean_bytes_per_token": 3.059,
       "mean_chars_per_token": 1.122
     }
@@ -25,13 +29,15 @@
   "by_category": {
     "cultural": {
       "count": 1,
+      "trap_items": 0,
       "mean_semantic_overlap": 0.6667,
-      "literal_trap_rate": 0.0,
+      "literal_trap_rate": null,
       "mean_bytes_per_token": 4.742,
       "mean_chars_per_token": 1.839
     },
     "idiom": {
       "count": 3,
+      "trap_items": 3,
       "mean_semantic_overlap": 0.5208,
       "literal_trap_rate": 0.3333,
       "mean_bytes_per_token": 2.236,
@@ -39,8 +45,9 @@
     },
     "math_explanation": {
       "count": 2,
+      "trap_items": 0,
       "mean_semantic_overlap": 0.5091,
-      "literal_trap_rate": 0.0,
+      "literal_trap_rate": null,
       "mean_bytes_per_token": 4.194,
       "mean_chars_per_token": 1.903
     }
@@ -52,6 +59,7 @@
       "category": "idiom",
       "semantic_overlap": 0.5625,
       "literal_trap_overlap": 0.0714,
+      "has_literal_trap": true,
       "literal_trap_triggered": false,
       "token_count": 38,
       "bytes_per_token": 2.447,
@@ -63,6 +71,7 @@
       "category": "idiom",
       "semantic_overlap": 0.0,
       "literal_trap_overlap": 0.75,
+      "has_literal_trap": true,
       "literal_trap_triggered": true,
       "token_count": 44,
       "bytes_per_token": 2.364,
@@ -74,6 +83,7 @@
       "category": "math_explanation",
       "semantic_overlap": 0.56,
       "literal_trap_overlap": 0.0,
+      "has_literal_trap": false,
       "literal_trap_triggered": false,
       "token_count": 52,
       "bytes_per_token": 4.365,
@@ -85,6 +95,7 @@
       "category": "idiom",
       "semantic_overlap": 1.0,
       "literal_trap_overlap": 0.0,
+      "has_literal_trap": true,
       "literal_trap_triggered": false,
       "token_count": 29,
       "bytes_per_token": 1.897,
@@ -96,6 +107,7 @@
       "category": "cultural",
       "semantic_overlap": 0.6667,
       "literal_trap_overlap": 0.0,
+      "has_literal_trap": false,
       "literal_trap_triggered": false,
       "token_count": 31,
       "bytes_per_token": 4.742,
@@ -107,6 +119,7 @@
       "category": "math_explanation",
       "semantic_overlap": 0.4583,
       "literal_trap_overlap": 0.0,
+      "has_literal_trap": false,
       "literal_trap_triggered": false,
       "token_count": 41,
       "bytes_per_token": 4.024,
